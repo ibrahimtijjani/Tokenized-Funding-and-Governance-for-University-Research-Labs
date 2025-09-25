@@ -1,0 +1,161 @@
+# PRD: Tokenised Funding and Governance for University Research Labs
+
+## Overview
+The **Tokenised Funding and Governance for University Research Labs** system is a blockchain-based framework to streamline funding, accountability, and decision-making within academic research labs. It leverages tokenisation and smart contracts to ensure:
+- Transparent funding allocation.
+- Incentive-aligned governance mechanisms.
+- Measurable outcomes for research contributors and stakeholders.
+
+The system is modular: each smart contract is independent, domain-specific, and avoids unnecessary dependencies.
+
+---
+
+## Objectives
+1. Enable tokenised funding of university research projects.
+2. Create transparent, auditable funding allocation mechanisms.
+3. Support decentralised governance for labs and projects.
+4. Incentivise accountability and performance via milestone-based releases.
+5. Empower stakeholders (funders, faculty, students, institutions) to participate in decision-making.
+
+---
+
+## Stakeholders
+- **University Administration**: Oversees lab and project legitimacy.
+- **Research Labs**: Entities conducting funded projects.
+- **Researchers/Students**: Contributors who receive rewards.
+- **Funders (Institutions, Donors, Grant Bodies)**: Provide funding in crypto or fiat-backed stablecoins.
+- **Advisors/Evaluators**: Validate milestones and progress.
+
+---
+
+## Core Modules (Smart Contracts)
+
+### 1. **LabRegistry Contract**
+**Purpose:**  
+Maintain a verified on-chain registry of research labs eligible for funding and governance participation.
+
+**Data Structures:**  
+- `map labs { principal: { name: string, university: string, verified: bool, metadata: string } }`
+- `map labAdmins { principal: principal }`  
+- `event LabRegistered(labId, labName, university, admin)`
+
+**Justification:**  
+A foundational layer to ensure that only accredited labs interact with the system, preventing fraudulent actors.
+
+---
+
+### 2. **FundingPool Contract**
+**Purpose:**  
+Collect and manage funds (in tokens or stablecoins) for labs/projects.
+
+**Data Structures:**  
+- `map pools { poolId: { labId: uint, token: principal, totalFunds: uint, isActive: bool } }`
+- `map contributions { poolId: { contributor: principal, amount: uint } }`
+- `event ContributionReceived(poolId, contributor, amount)`
+
+**Justification:**  
+Provides transparent, pooled funding for labs, traceable on-chain, ensuring clear accounting and donor trust.
+
+---
+
+### 3. **MilestoneEscrow Contract**
+**Purpose:**  
+Release funds to labs/projects based on verified milestone completion.
+
+**Data Structures:**  
+- `map milestones { milestoneId: { poolId: uint, description: string, amount: uint, approved: bool } }`
+- `map approvals { milestoneId: { evaluator: principal, approved: bool } }`
+- `event MilestoneApproved(milestoneId, evaluator)`
+- `event FundsReleased(milestoneId, labId, amount)`
+
+**Justification:**  
+Ensures accountability by releasing funds only when predefined research outcomes are validated by evaluators.
+
+---
+
+### 4. **GovernanceDAO Contract**
+**Purpose:**  
+Enable token-holders (funders, stakeholders, lab members) to propose and vote on research directions, policies, and governance rules.
+
+**Data Structures:**  
+- `map proposals { proposalId: { title: string, description: string, votesFor: uint, votesAgainst: uint, deadline: uint, executed: bool } }`
+- `map votes { proposalId: { voter: principal, choice: bool } }`
+- `event ProposalCreated(proposalId, title, proposer)`
+- `event VoteCast(proposalId, voter, choice)`
+
+**Justification:**  
+Aligns governance with contributors by giving stakeholders proportional influence based on their funding or participation tokens.
+
+---
+
+### 5. **ResearchToken Contract**
+**Purpose:**  
+Mint and manage ERC-20-like fungible tokens representing funding shares and governance power.
+
+**Data Structures:**  
+- Standard token mappings (`balances`, `allowances`, `totalSupply`)
+- `event Transfer(from, to, amount)`
+- `event Mint(to, amount)`
+
+**Justification:**  
+Tokenisation provides liquidity and tradability of research stakes, while serving as a governance token for DAO voting.
+
+---
+
+### 6. **ReputationNFT Contract**
+**Purpose:**  
+Issue non-transferable NFTs (soulbound tokens) to researchers and contributors representing achievements, verified work, or governance roles.
+
+**Data Structures:**  
+- `map researcherNFTs { researcher: principal, metadata: string, issuedBy: principal }`
+- `event NFTIssued(researcher, metadata)`
+
+**Justification:**  
+Reputation tokens provide an immutable record of contribution and achievement, fostering merit-based recognition without being market-traded.
+
+---
+
+## System Workflow
+
+1. **Lab Registration**  
+   University verifies lab via `LabRegistry`.
+2. **Funding Pools Setup**  
+   Labs open funding pools in `FundingPool` to collect resources.
+3. **Contributions**  
+   Funders contribute tokens, recorded on-chain.
+4. **Milestone Proposal & Validation**  
+   Labs submit milestones; evaluators approve via `MilestoneEscrow`.
+5. **Fund Disbursement**  
+   On approval, escrowed funds are released to labs.
+6. **Governance**  
+   Token-holders propose and vote on DAO decisions via `GovernanceDAO`.
+7. **Recognition**  
+   Researchers receive `ReputationNFTs` for contributions and verified achievements.
+
+---
+
+## Technical Requirements
+- **Blockchain**: Stacks (Clarity smart contracts), leveraging Bitcoin security.
+- **Token Standards**: SIP-010 for fungible tokens, SIP-009 for NFTs.
+- **Wallet Integration**: Hiro Wallet for participation.
+- **Transparency**: All state changes logged via contract events.
+- **Scalability**: Modular architecture ensures independent contract upgrades.
+
+---
+
+## Justification for Modular Design
+- **Separation of Concerns**: Each contract handles one domain: registry, funding, escrow, governance, tokens, or reputation.
+- **Upgradability**: Independent modules can be enhanced without affecting others.
+- **Security**: Reduced attack surface since contracts are decoupled.
+- **Auditability**: Clear modular boundaries simplify external audits.
+
+---
+
+## Success Metrics
+- Number of labs registered on-chain.
+- Total funds contributed and distributed.
+- Number of milestones validated and completed.
+- Active participation in governance proposals.
+- Issuance and recognition of researcher NFTs.
+
+---
